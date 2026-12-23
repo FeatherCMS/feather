@@ -152,7 +152,13 @@ public struct AdminDialogHost: Component {
                     return button;
                 }
 
-                function showRemoveConfirmation(items, onConfirm, message) {
+                function showRemoveConfirmation(
+                    items,
+                    onConfirm,
+                    message,
+                    confirmLabel,
+                    confirmClass
+                ) {
                     var dialog = document.createElement("dialog");
                     dialog.className = "admin-dialog";
                     dialog.setAttribute("data-admin-dialog", "");
@@ -197,8 +203,8 @@ public struct AdminDialogHost: Component {
                     buttons.style.gap = "12px";
                     if (typeof onConfirm === "function") {
                         buttons.appendChild(makeButton(
-                            "Remove",
-                            "destructive",
+                            confirmLabel || "Remove",
+                            confirmClass || "destructive",
                             function () {
                                 close(dialog);
                                 onConfirm();
@@ -418,6 +424,44 @@ public struct AdminDialogHost: Component {
 
                 document.addEventListener("submit", function (event) {
                     var selectionForm = event.target;
+                    if (
+                        selectionForm &&
+                        selectionForm.matches &&
+                        selectionForm.matches("form.table-remove-form") &&
+                        event.submitter &&
+                        event.submitter.hasAttribute("data-admin-status-submit")
+                    ) {
+                        event.preventDefault();
+                        var statusSelected = Array.prototype.slice.call(
+                            selectionForm.querySelectorAll("input.select-row:checked")
+                        );
+                        if (statusSelected.length === 0) { return; }
+                        var statusSelect = selectionForm.querySelector(
+                            "select[name='status']"
+                        );
+                        var statusLabel = statusSelect &&
+                            statusSelect.selectedOptions.length
+                            ? statusSelect.selectedOptions[0].textContent
+                            : "the selected status";
+                        var statusLabels = statusSelected.map(function (input) {
+                            var inputLabel = input.getAttribute("data-remove-label");
+                            if (inputLabel) { return inputLabel; }
+                            return rowLabel(input.closest("tr"), input.value);
+                        });
+                        showRemoveConfirmation(
+                            statusLabels,
+                            function () {
+                                HTMLFormElement.prototype.submit.call(selectionForm);
+                            },
+                            "Update " + statusSelected.length +
+                                " subscriber status" +
+                                (statusSelected.length === 1 ? "" : "es") +
+                                " to " + statusLabel + "?",
+                            "Update status",
+                            "secondary"
+                        );
+                        return;
+                    }
                     if (
                         selectionForm &&
                         selectionForm.matches &&

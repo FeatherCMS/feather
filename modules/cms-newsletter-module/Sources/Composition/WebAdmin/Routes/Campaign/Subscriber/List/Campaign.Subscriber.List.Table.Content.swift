@@ -42,6 +42,7 @@ extension Campaign.Subscriber.List {
             let canCreate = permissions.allows(Subscriber.Permissions.create)
             let canEdit = permissions.allows(Subscriber.Permissions.update)
             let canList = permissions.allows(Subscriber.Permissions.list)
+            let canSelect = canDelete || canEdit
             let hasActiveQuery = !searchValue.isEmpty
 
             return context.build(
@@ -127,9 +128,24 @@ extension Campaign.Subscriber.List {
                                         search: searchValue,
                                         button: .init(
                                             "Remove selected",
-                                            style: .destructive
+                                            style: canDelete
+                                                ? .destructive : .disabled
                                         ),
-                                        isEnabled: canDelete
+                                        isEnabled: canSelect,
+                                        statusAction: canEdit
+                                            ? .init(
+                                                action:
+                                                    routes.subscriberBulkStatusPath(
+                                                        newsletterId: newsletterId
+                                                    ),
+                                                options: [
+                                                    "subscribed",
+                                                    "unsubscribed",
+                                                ],
+                                                label: "Update status",
+                                                style: .secondary
+                                            )
+                                            : nil
                                     ),
                                     table: context.build(
                                         AdminListShell(
@@ -142,12 +158,12 @@ extension Campaign.Subscriber.List {
                                                     .fraction(1), .actions,
                                                 ]
                                             ),
-                                            hasSelection: canDelete,
+                                            hasSelection: canSelect,
                                             table:
                                                 Table {
                                                     Thead {
                                                         Tr {
-                                                            if canDelete {
+                                                            if canSelect {
                                                                 context.build(
                                                                     AdminListSelectAllCheckbox()
                                                                 )
@@ -180,7 +196,7 @@ extension Campaign.Subscriber.List {
                                                     "cms-table",
                                                     "action-table"
                                                 )
-                                                .if(canDelete) {
+                                                .if(canSelect) {
                                                     $0.class("select-table")
                                                 }
                                         )

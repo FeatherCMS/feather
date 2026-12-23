@@ -1,5 +1,6 @@
 import FeatherWebAdmin
 import FeatherWebShared
+import FeatherModuleKit
 import Foundation
 import HTTPTypes
 import Hummingbird
@@ -136,6 +137,43 @@ extension Campaign.Subscriber.List.Controller {
                     title: status == "subscribed"
                         ? "Subscribed" : "Unsubscribed",
                     message: "Subscriber status updated successfully."
+                )
+            )
+        }
+
+        func postBulkStatus(
+            request: Request,
+            context: AuthenticatedRequestContext
+        ) async throws -> Response {
+            let runtime = buildRuntime(request, context)
+            let newsletterId = try context.requiredParameter("newsletterId")
+            guard context.isCurrentUserAllowed(to: Subscriber.Permissions.update)
+            else { return Response(status: .forbidden) }
+            let payload = try await request.decode(
+                as: AdminListRemoveFormInput.self,
+                context: context
+            )
+            let status = payload.status?
+                .whitespaceTrimmed
+                .lowercased() ?? ""
+            guard ["subscribed", "unsubscribed"].contains(status) else {
+                throw HTTPError(.badRequest)
+            }
+            guard !payload.normalizedIds.isEmpty else {
+                throw HTTPError(.badRequest)
+            }
+            try await runtime.interactor.updateStatuses(
+                newsletterId: newsletterId,
+                subscriberIds: payload.normalizedIds,
+                status: status
+            )
+            return AdminNotification.redirect(
+                to: payload.normalizedReturnTo
+                    ?? routes.subscribersPath(newsletterId: newsletterId),
+                notification: .init(
+                    title: "Status updated",
+                    message:
+                        "\(payload.normalizedIds.count) subscriber statuses updated successfully."
                 )
             )
         }

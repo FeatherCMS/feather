@@ -40,6 +40,18 @@ extension Campaign.Subscriber.List.Interactor {
             )
         }
 
+        func updateStatuses(
+            newsletterId: String,
+            subscriberIds: [String],
+            status: String
+        ) async throws {
+            try await repository.updateStatuses(
+                newsletterId: newsletterId,
+                subscriberIds: subscriberIds,
+                status: status
+            )
+        }
+
         func exportSubscribed(
             newsletterId: String
         ) async throws -> [Campaign.Subscriber.List.Item] {

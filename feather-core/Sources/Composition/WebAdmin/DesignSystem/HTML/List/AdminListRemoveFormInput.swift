@@ -7,6 +7,7 @@ public struct AdminListRemoveFormInput: Decodable, Sendable {
     public var search: String?
     public var returnTo: String?
     public var campaignId: String?
+    public var status: String?
     public var nonce: String?
 
     private enum CodingKeys: String, CodingKey {
@@ -18,6 +19,7 @@ public struct AdminListRemoveFormInput: Decodable, Sendable {
         case search
         case returnTo
         case campaignId
+        case status
         case nonce = "_nonce"
     }
 
@@ -28,6 +30,7 @@ public struct AdminListRemoveFormInput: Decodable, Sendable {
         search: String? = nil,
         returnTo: String? = nil,
         campaignId: String? = nil,
+        status: String? = nil,
         nonce: String? = nil
     ) {
         self.ids = ids
@@ -36,6 +39,7 @@ public struct AdminListRemoveFormInput: Decodable, Sendable {
         self.search = search
         self.returnTo = returnTo
         self.campaignId = campaignId
+        self.status = status
         self.nonce = nonce
     }
 
@@ -89,6 +93,7 @@ public struct AdminListRemoveFormInput: Decodable, Sendable {
             String.self,
             forKey: .campaignId
         )
+        status = try container.decodeIfPresent(String.self, forKey: .status)
         nonce = try container.decodeIfPresent(String.self, forKey: .nonce)
     }
 

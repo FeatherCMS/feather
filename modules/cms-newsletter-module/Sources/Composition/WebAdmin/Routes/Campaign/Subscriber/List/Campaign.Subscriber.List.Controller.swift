@@ -23,5 +23,10 @@ extension Campaign.Subscriber.List.Controller {
             request: Request,
             context: AuthenticatedRequestContext
         ) async throws -> Response
+
+        func postBulkStatus(
+            request: Request,
+            context: AuthenticatedRequestContext
+        ) async throws -> Response
     }
 }

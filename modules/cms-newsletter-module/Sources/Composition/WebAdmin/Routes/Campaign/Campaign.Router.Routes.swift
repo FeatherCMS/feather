@@ -85,6 +85,10 @@ extension Campaign.Router {
             subscriberDetails.appending(pathComponent: "status")
         }
 
+        var subscriberBulkStatus: WebRoute {
+            subscribers.appending(pathComponent: "bulk-status")
+        }
+
         func subscribersPath(newsletterId: String) -> String {
             subscribers.path(parameter: "newsletterId", value: newsletterId)
         }
@@ -150,6 +154,13 @@ extension Campaign.Router {
                     "newsletterId": newsletterId,
                     "subscriberId": subscriberId,
                 ]
+            )
+        }
+
+        func subscriberBulkStatusPath(newsletterId: String) -> String {
+            subscriberBulkStatus.path(
+                parameter: "newsletterId",
+                value: newsletterId
             )
         }
 

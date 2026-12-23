@@ -48,6 +48,10 @@ extension Campaign.Subscriber.List {
                 routes.subscriberStatus.routerPath,
                 use: controller.postStatus
             )
+            router.post(
+                routes.subscriberBulkStatus.routerPath,
+                use: controller.postBulkStatus
+            )
         }
     }
 }

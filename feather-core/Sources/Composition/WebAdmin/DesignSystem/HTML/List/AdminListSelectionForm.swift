@@ -1,9 +1,29 @@
 public import HTML
+import Foundation
 import SGML
 import WebBuilders
 public import WebComponents
 
 public struct AdminListSelectionForm<Table: FlowContent>: Component {
+
+    public struct StatusAction: Sendable {
+        public let action: String
+        public let options: [String]
+        public let label: String
+        public let style: AdminButtonStyle
+
+        public init(
+            action: String,
+            options: [String],
+            label: String,
+            style: AdminButtonStyle
+        ) {
+            self.action = action
+            self.options = options
+            self.label = label
+            self.style = style
+        }
+    }
 
     public struct State: Sendable {
         public let action: String
@@ -12,6 +32,7 @@ public struct AdminListSelectionForm<Table: FlowContent>: Component {
         public let returnTo: String?
         public let button: AdminSubmitButton
         public let isEnabled: Bool
+        public let statusAction: StatusAction?
 
         public init(
             action: String,
@@ -19,7 +40,8 @@ public struct AdminListSelectionForm<Table: FlowContent>: Component {
             search: String,
             returnTo: String? = nil,
             button: AdminSubmitButton,
-            isEnabled: Bool = true
+            isEnabled: Bool = true,
+            statusAction: StatusAction? = nil
         ) {
             self.action = action
             self.pageState = pageState
@@ -27,6 +49,7 @@ public struct AdminListSelectionForm<Table: FlowContent>: Component {
             self.returnTo = returnTo
             self.button = button
             self.isEnabled = isEnabled
+            self.statusAction = statusAction
         }
     }
 
@@ -45,6 +68,34 @@ public struct AdminListSelectionForm<Table: FlowContent>: Component {
                     table
 
                     Div {
+                        if let statusAction = state.statusAction {
+                            Select {
+                                for option in statusAction.options {
+                                    Option(option.capitalized)
+                                        .value(option)
+                                }
+                            }
+                            .name("status")
+                            .class("admin-status-select")
+                            Button(statusAction.label)
+                                .type(.submit)
+                                .class(
+                                    "button",
+                                    statusAction.style.className,
+                                    "status-submit"
+                                )
+                                .onClick(
+                                    "this.form.action='\(statusAction.action)';"
+                                )
+                                .setAttribute(
+                                    name: "formaction",
+                                    value: statusAction.action
+                                )
+                                .setAttribute(
+                                    name: "data-admin-status-submit",
+                                    value: "true"
+                                )
+                        }
                         context.build(state.button)
                             .disabled()
                             .class("remove-submit")
@@ -87,6 +138,7 @@ public struct AdminListSelectionForm<Table: FlowContent>: Component {
         (function () {
             function updateFormState(form) {
                 var button = form.querySelector(".remove-submit");
+                var statusButton = form.querySelector(".status-submit");
                 var rows = form.querySelectorAll("input.select-row");
                 var selectAll = form.querySelector(".select-all");
                 if (!button) { return; }
@@ -95,6 +147,7 @@ public struct AdminListSelectionForm<Table: FlowContent>: Component {
                     if (input.checked) { checkedCount += 1; }
                 });
                 button.disabled = checkedCount === 0;
+                if (statusButton) { statusButton.disabled = checkedCount === 0; }
                 if (selectAll) {
                     selectAll.checked = rows.length > 0 && checkedCount === rows.length;
                     selectAll.indeterminate = checkedCount > 0 && checkedCount < rows.length;

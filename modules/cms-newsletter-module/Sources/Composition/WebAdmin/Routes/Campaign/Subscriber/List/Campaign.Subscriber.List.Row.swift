@@ -15,7 +15,9 @@ extension Campaign.Subscriber.List {
 
         func html(context: inout BuilderContext) -> Tr {
             Tr {
-                if permissions.allows(Subscriber.Permissions.delete) {
+                if permissions.allows(Subscriber.Permissions.delete)
+                    || permissions.allows(Subscriber.Permissions.update)
+                {
                     context.build(AdminListRowCheckbox(id: item.id))
                 }
                 Td(item.email)

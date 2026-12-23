@@ -19,6 +19,12 @@ extension Campaign.Subscriber.List.Repository {
             status: String
         ) async throws
 
+        func updateStatuses(
+            newsletterId: String,
+            subscriberIds: [String],
+            status: String
+        ) async throws
+
         func exportSubscribed(
             newsletterId: String
         ) async throws -> [Campaign.Subscriber.List.Item]
