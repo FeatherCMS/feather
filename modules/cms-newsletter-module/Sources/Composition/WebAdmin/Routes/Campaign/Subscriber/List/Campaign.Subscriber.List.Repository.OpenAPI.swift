@@ -164,5 +164,48 @@ extension Campaign.Subscriber.List.Repository {
                 }
             }
         }
+
+        func exportSubscribed(
+            newsletterId: String
+        ) async throws -> [Campaign.Subscriber.List.Item] {
+            try await api.withOpenAPIRepositoryErrorMapping { client in
+                let dateFormatter = api.adminDateFormatter
+                let response = try await client.newsletterSubscriberList(
+                    path: .init(newsletterCampaignId: newsletterId)
+                )
+                switch response {
+                case .ok(let value):
+                    return try value.body.json
+                        .filter { $0.status == "subscribed" }
+                        .map { item in
+                            Campaign.Subscriber.List.Item(
+                                id: item.id,
+                                email: item.email,
+                                name: [
+                                    item.firstName,
+                                    item.lastName,
+                                ]
+                                .compactMap { $0 }
+                                .joined(separator: " "),
+                                status: item.status,
+                                subscriptionDate:
+                                    dateFormatter.formatDateTime(
+                                        unixTimestamp: item.subscriptionDate
+                                    ),
+                                unsubscriptionDate: "—"
+                            )
+                        }
+                case .unauthorized:
+                    throw OpenAPIRepositoryError.unauthorized
+                case .forbidden:
+                    throw OpenAPIRepositoryError.forbidden
+                case .undocumented(let statusCode, let response):
+                    throw try await api.failure(
+                        statusCode: statusCode,
+                        responseBody: response.body
+                    )
+                }
+            }
+        }
     }
 }

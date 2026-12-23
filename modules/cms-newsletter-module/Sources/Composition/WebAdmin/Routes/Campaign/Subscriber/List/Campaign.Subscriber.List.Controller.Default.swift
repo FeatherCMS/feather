@@ -1,6 +1,9 @@
 import FeatherWebAdmin
 import FeatherWebShared
+import Foundation
+import HTTPTypes
 import Hummingbird
+import NIOCore
 import NewsletterModule
 
 extension Campaign.Subscriber.List.Controller {
@@ -70,6 +73,40 @@ extension Campaign.Subscriber.List.Controller {
                     permissions: permissions
                 )
             }
+        }
+
+        func getExport(
+            request: Request,
+            context: AuthenticatedRequestContext
+        ) async throws -> Response {
+            let runtime = buildRuntime(request, context)
+            let newsletterId = try context.requiredParameter("newsletterId")
+            let permissions = context.currentUserAdminListActions
+            guard permissions.allows(Subscriber.Permissions.list) else {
+                throw HTTPError(.forbidden)
+            }
+            let items = try await runtime.interactor.exportSubscribed(
+                newsletterId: newsletterId
+            )
+            let csv = (["email,name,subscription_date"] + items.map { item in
+                let values = [
+                    item.email,
+                    item.name,
+                    item.subscriptionDate,
+                ].map { value in
+                    "\"\(value.replacingOccurrences(of: "\"", with: "\"\""))\""
+                }
+                return values.joined(separator: ",")
+            }).joined(separator: "\n") + "\n"
+            return Response(
+                status: .ok,
+                headers: [
+                    .contentType: "text/csv; charset=utf-8",
+                    .contentDisposition:
+                        "attachment; filename=\"newsletter-subscribers.csv\"",
+                ],
+                body: .init(byteBuffer: ByteBuffer(string: csv))
+            )
         }
 
         func postStatus(

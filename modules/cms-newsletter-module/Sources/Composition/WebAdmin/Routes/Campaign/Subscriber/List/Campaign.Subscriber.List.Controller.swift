@@ -14,6 +14,11 @@ extension Campaign.Subscriber.List.Controller {
             context: AuthenticatedRequestContext
         ) async throws -> HTMLResponse
 
+        func getExport(
+            request: Request,
+            context: AuthenticatedRequestContext
+        ) async throws -> Response
+
         func postStatus(
             request: Request,
             context: AuthenticatedRequestContext

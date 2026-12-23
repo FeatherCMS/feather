@@ -41,6 +41,7 @@ extension Campaign.Subscriber.List {
             let canDelete = permissions.allows(Subscriber.Permissions.delete)
             let canCreate = permissions.allows(Subscriber.Permissions.create)
             let canEdit = permissions.allows(Subscriber.Permissions.update)
+            let canList = permissions.allows(Subscriber.Permissions.list)
             let hasActiveQuery = !searchValue.isEmpty
 
             return context.build(
@@ -200,26 +201,39 @@ extension Campaign.Subscriber.List {
                         )
                     },
                     toolbar: {
-                        if canCreate {
+                        if canList {
                             context.build(
                                 AdminListToolbar {
                                     Div {
-                                        context.build(
-                                            AdminButton(
-                                                "Add new",
-                                                href: routes.subscriberAddPath(
-                                                    newsletterId: newsletterId
+                                        if canCreate {
+                                            context.build(
+                                                AdminButton(
+                                                    "Add new",
+                                                    href: routes.subscriberAddPath(
+                                                        newsletterId: newsletterId
+                                                    )
                                                 )
                                             )
-                                        )
+                                            context.build(
+                                                AdminButton(
+                                                    "Import CSV",
+                                                    href:
+                                                        routes
+                                                        .subscriberImportPath(
+                                                            newsletterId:
+                                                                newsletterId
+                                                        ),
+                                                    style: .secondary
+                                                )
+                                            )
+                                        }
                                         context.build(
                                             AdminButton(
-                                                "Import CSV",
+                                                "Export CSV",
                                                 href:
                                                     routes
-                                                    .subscriberImportPath(
-                                                        newsletterId:
-                                                            newsletterId
+                                                    .subscriberExportPath(
+                                                        newsletterId: newsletterId
                                                     ),
                                                 style: .secondary
                                             )

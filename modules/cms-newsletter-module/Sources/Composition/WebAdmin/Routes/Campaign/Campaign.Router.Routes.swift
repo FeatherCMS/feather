@@ -65,6 +65,10 @@ extension Campaign.Router {
             subscribers.appending(pathComponent: "import")
         }
 
+        var subscriberExport: WebRoute {
+            subscribers.appending(pathComponent: "export")
+        }
+
         var subscriberDetails: WebRoute {
             subscribers.appending(parameter: "subscriberId")
         }
@@ -91,6 +95,13 @@ extension Campaign.Router {
 
         func subscriberImportPath(newsletterId: String) -> String {
             subscriberImport.path(
+                parameter: "newsletterId",
+                value: newsletterId
+            )
+        }
+
+        func subscriberExportPath(newsletterId: String) -> String {
+            subscriberExport.path(
                 parameter: "newsletterId",
                 value: newsletterId
             )
