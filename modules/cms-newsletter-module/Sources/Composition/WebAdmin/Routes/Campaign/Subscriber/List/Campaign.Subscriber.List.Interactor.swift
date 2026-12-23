@@ -14,5 +14,11 @@ extension Campaign.Subscriber.List.Interactor {
             pageSize: Int
         )
             async throws -> AdminListModel<Campaign.Subscriber.List.Item>
+
+        func updateStatus(
+            newsletterId: String,
+            subscriberId: String,
+            status: String
+        ) async throws
     }
 }

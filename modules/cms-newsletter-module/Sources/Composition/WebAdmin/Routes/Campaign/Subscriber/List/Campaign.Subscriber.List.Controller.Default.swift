@@ -71,5 +71,36 @@ extension Campaign.Subscriber.List.Controller {
                 )
             }
         }
+
+        func postStatus(
+            request: Request,
+            context: AuthenticatedRequestContext
+        ) async throws -> Response {
+            let runtime = buildRuntime(request, context)
+            let newsletterId = try context.requiredParameter("newsletterId")
+            let subscriberId = try context.requiredParameter("subscriberId")
+            let payload = try await request.decode(
+                as: AdminStatusActionFormInput.self,
+                context: context
+            )
+            let status = payload.normalizedStatus
+            guard ["subscribed", "unsubscribed"].contains(status) else {
+                throw HTTPError(.badRequest)
+            }
+            try await runtime.interactor.updateStatus(
+                newsletterId: newsletterId,
+                subscriberId: subscriberId,
+                status: status
+            )
+            return AdminNotification.redirect(
+                to: payload.normalizedReturnTo
+                    ?? routes.subscribersPath(newsletterId: newsletterId),
+                notification: .init(
+                    title: status == "subscribed"
+                        ? "Subscribed" : "Unsubscribed",
+                    message: "Subscriber status updated successfully."
+                )
+            )
+        }
     }
 }

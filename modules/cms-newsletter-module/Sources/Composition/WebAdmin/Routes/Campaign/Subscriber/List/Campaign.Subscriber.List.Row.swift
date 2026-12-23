@@ -23,7 +23,18 @@ extension Campaign.Subscriber.List {
                     .setAsRemoveConfirmationLabel()
                 Td(item.name).data("label", "Name")
                 Td {
-                    context.build(statusChip(item.status))
+                    if permissions.allows(Subscriber.Permissions.update) {
+                        context.build(
+                            AdminStatusSelectField(
+                                formID: "newsletter-subscriber-status-\(item.id)",
+                                selectedStatus: item.status,
+                                options: ["subscribed", "unsubscribed"]
+                            )
+                        )
+                    }
+                    else {
+                        context.build(statusChip(item.status))
+                    }
                 }
                 .data("label", "Status")
                 Td(item.subscriptionDate).data("label", "Subscribed")

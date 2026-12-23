@@ -12,5 +12,11 @@ extension Campaign.Subscriber.List.Repository {
             search: String?,
             page: Int
         ) async throws -> Campaign.Subscriber.List.Result
+
+        func updateStatus(
+            newsletterId: String,
+            subscriberId: String,
+            status: String
+        ) async throws
     }
 }

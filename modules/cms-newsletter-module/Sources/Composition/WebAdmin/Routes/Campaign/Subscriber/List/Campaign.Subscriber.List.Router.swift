@@ -40,6 +40,10 @@ extension Campaign.Subscriber.List {
 
         func route(on router: any RouterMethods<AuthenticatedRequestContext>) {
             router.get(routes.subscribers.routerPath, use: controller.get)
+            router.post(
+                routes.subscriberStatus.routerPath,
+                use: controller.postStatus
+            )
         }
     }
 }

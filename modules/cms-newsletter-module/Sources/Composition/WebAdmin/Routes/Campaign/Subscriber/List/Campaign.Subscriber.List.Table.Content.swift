@@ -40,6 +40,7 @@ extension Campaign.Subscriber.List {
         func html(context: inout BuilderContext) -> Div {
             let canDelete = permissions.allows(Subscriber.Permissions.delete)
             let canCreate = permissions.allows(Subscriber.Permissions.create)
+            let canEdit = permissions.allows(Subscriber.Permissions.update)
             let hasActiveQuery = !searchValue.isEmpty
 
             return context.build(
@@ -97,6 +98,20 @@ extension Campaign.Subscriber.List {
                             }
                         }
                         else {
+                            if canEdit {
+                                for item in items {
+                                    context.build(
+                                        AdminStatusSelectFormDefinition(
+                                            id: statusFormID(item.id),
+                                            action: routes.subscriberStatusPath(
+                                                newsletterId: newsletterId,
+                                                subscriberId: item.id
+                                            ),
+                                            returnTo: returnTo
+                                        )
+                                    )
+                                }
+                            }
                             context.build(
                                 AdminListSelectionForm(
                                     state: .init(
@@ -228,6 +243,10 @@ extension Campaign.Subscriber.List {
                     }
                 )
             )
+        }
+
+        private func statusFormID(_ id: String) -> String {
+            "newsletter-subscriber-status-\(id)"
         }
     }
 }

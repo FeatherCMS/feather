@@ -27,5 +27,17 @@ extension Campaign.Subscriber.List.Interactor {
                 )
             )
         }
+
+        func updateStatus(
+            newsletterId: String,
+            subscriberId: String,
+            status: String
+        ) async throws {
+            try await repository.updateStatus(
+                newsletterId: newsletterId,
+                subscriberId: subscriberId,
+                status: status
+            )
+        }
     }
 }

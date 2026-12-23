@@ -77,6 +77,10 @@ extension Campaign.Router {
             subscribers.appending(pathComponent: "remove")
         }
 
+        var subscriberStatus: WebRoute {
+            subscriberDetails.appending(pathComponent: "status")
+        }
+
         func subscribersPath(newsletterId: String) -> String {
             subscribers.path(parameter: "newsletterId", value: newsletterId)
         }
@@ -122,6 +126,19 @@ extension Campaign.Router {
             subscriberRemove.path(
                 parameter: "newsletterId",
                 value: newsletterId
+            )
+        }
+
+        func subscriberStatusPath(
+            newsletterId: String,
+            subscriberId: String
+        ) -> String {
+            resolvedPath(
+                for: subscriberStatus,
+                parameters: [
+                    "newsletterId": newsletterId,
+                    "subscriberId": subscriberId,
+                ]
             )
         }
 
